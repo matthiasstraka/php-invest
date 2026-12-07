@@ -13,16 +13,9 @@
         "datatables.net-bs5": "^1.13",
         "date-fns": "^2.29.3",
         "flag-icons": "^6.6.0",
-        "jquery": "^3.7.0",
-        "postinstall": "*"
+        "jquery": "^3.7.0"
     },
     "scripts": {
-        "postinstall": "postinstall"
-    },
-    "postinstall": {
-        "jquery/dist/jquery.min.js": "link public/npm/js/jquery.min.js",
-        "datatables.net/js/jquery.dataTables.min.js": "link public/npm/js/datatables.min.js",
-        "datatables.net-bs5/js/dataTables.bootstrap5.min.js": "link public/npm/js/dataTables.bootstrap5.min.js",
-        "datatables.net-bs5/css/dataTables.bootstrap5.min.css": "link public/npm/css/dataTables.bootstrap5.min.css"
+        "postinstall": "node scripts/install-assets.js"
     }
 }
