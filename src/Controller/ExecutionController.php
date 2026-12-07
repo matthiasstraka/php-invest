@@ -83,6 +83,18 @@ class ExecutionController extends AbstractController
     #[Route("/execution/edit/{id}", name: "execution_edit", methods: ["GET", "POST"])]
     #[IsGranted("ROLE_USER")]
     public function edit(Request $request, ?Execution $execution) {
+        if ($execution === null)
+        {
+            $this->addFlash('error', 'Execution not found');
+            return $this->redirectToRoute('account_list');
+        }
+
+        if ($execution->getTransaction()->getAccount()->getOwner() != $this->getUser())
+        {
+            $this->addFlash('error', 'You do not own this account');
+            return $this->redirectToRoute('account_list');
+        }
+
         $data = new ExecutionFormModel();
         $data->fromExecution($execution);
 
