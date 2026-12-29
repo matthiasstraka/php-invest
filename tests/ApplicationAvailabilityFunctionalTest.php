@@ -58,6 +58,28 @@ final class ApplicationAvailabilityFunctionalTest extends WebTestCase
         yield ['/register'];
     }
 
+    public function testRegistrationRedirectsToLoginWhenDisabled()
+    {
+        $previousValue = $_ENV['ALLOW_NEW_USER'] ?? null;
+        $_ENV['ALLOW_NEW_USER'] = 'false';
+
+        try {
+            $client = self::createClient();
+            $client->request('GET', '/register');
+
+            $this->assertResponseRedirects('http://localhost/login');
+
+            $crawler = $client->request('GET', '/login');
+            $this->assertSame(0, $crawler->filter('a[href="/register"]')->count());
+        } finally {
+            if ($previousValue === null) {
+                unset($_ENV['ALLOW_NEW_USER']);
+            } else {
+                $_ENV['ALLOW_NEW_USER'] = $previousValue;
+            }
+        }
+    }
+
     #[DataProvider('publicLoginUrlProvider')]
     public function testPublicPageRequestsLogin($url)
     {

@@ -15,9 +15,11 @@ Commercial/Free portfolio tracking services often are limited in their functiona
 * Support trading of derivatives/instruments on assets
 * Good support for position size scaling and cost averaging investment strategies
 * Basic charting of daily stock prices and derivatives
+* Multiple users can track their portfolios using shared information about assets
 
 ### What it is not
 * PHP-Invest is not intended for day-trading. Price data can only be stored and updated on a day-per-day basis and usually is not available before the day ends.
+* No independent multi-user support. This project is intended to individuals or trusted user groups that share information about assets - and thus can see/edit common information. Only personal portfolios are private.
 
 ## Documentation
 For usage documentation, see:
@@ -70,9 +72,11 @@ So far, only standard Symfony configurations are used. Please refer to the symfo
 In order to use the web-app, your webserver needs to publish the `php-invest/public` folder.
 
 ### Production install
-If you deploy for production, use:
-* `composer install --no-dev`
-* set `APP_ENV=prod` and `APP_DEBUG=0`
+When you deploy for production:
+* Install composer without developer dependencies: `composer install --no-dev`
+* Tune the `.env.local` file:
+  * set `APP_ENV=prod` and `APP_DEBUG=0`
+  * If this page is hosted on the open internet, consider setting `ALLOW_NEW_USER=false` to prevent signup by unknown/untrusted users after initial user setup
 
 ### Docker
 For a quick demo, you can build a docker image using

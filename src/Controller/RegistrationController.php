@@ -23,6 +23,11 @@ class RegistrationController extends AbstractController
     #[Route('/register', name: 'app_register')]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasherInterface): Response
     {
+        if (!filter_var($_ENV['ALLOW_NEW_USER'], FILTER_VALIDATE_BOOLEAN)) {
+            $this->addFlash('error', "New user registration is disabled");
+            return $this->redirectToRoute('login');
+        }
+
         $user = new User();
         $user->setCurrency("USD");
         $form = $this->createForm(RegistrationFormType::class, $user);

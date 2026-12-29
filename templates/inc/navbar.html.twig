@@ -26,8 +26,10 @@
                     <a class="nav-link dropdown-toggle bi-gear" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" title="Administration"> </a>
                     <div class="dropdown-menu">
                         <a class="dropdown-item bi-cash-stack" href="{{ path('currency_list') }}"> Currencies</a>
+                        {% if allow_new_user %}
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item bi-person-add" href="{{ path('app_register') }}"> New user</a>
+                        {% endif %}
                     </div>
                 </li>
                 {#
