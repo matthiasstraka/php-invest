@@ -18,7 +18,6 @@ doctrine:
             App:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
-                alias: App
         dql:
             datetime_functions:
                 year: DoctrineExtensions\Query\%env(resolve:DATABASE_TYPE)%\Year
