@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Asset;
 use App\Entity\AssetPrice;
 use App\Service\DataSources\Alphavantage;
+use App\Service\DataSources\Frankfurter;
 use App\Service\DataSources\JustEtf;
 use App\Service\DataSources\Marketwatch;
 use App\Service\DataSources\Onvista;
@@ -25,6 +26,7 @@ class FetchPrices
 
         $this->datasources = [
             new Alphavantage($client),
+            new Frankfurter($client),
             new JustEtf($client),
             new Onvista($client),
             new WienerBoerse($client),

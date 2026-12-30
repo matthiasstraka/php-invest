@@ -4,6 +4,7 @@ namespace App\Tests;
 
 use App\Entity\Asset;
 use App\Service\DataSources\Alphavantage;
+use App\Service\DataSources\Frankfurter;
 //use App\Service\DataSources\Marketwatch;
 use App\Service\DataSources\Onvista;
 use App\Service\DataSources\WienerBoerse;
@@ -161,5 +162,78 @@ JSON;
         $asset->setPriceDataSource('{"provider":"wienerboerse","idNotation":281309056,"scale":1e-3}');
         $exponentScalePrices = $source->getPrices($asset, $startDate, $endDate);
         $this->assertSame('0.0871', $exponentScalePrices[0]->getClose());
+    }
+
+    public function testFrankfurterParser(): void
+    {
+        $this->assertNull(Frankfurter::ParseDatasourceString(null));
+        $this->assertNull(Frankfurter::ParseDatasourceString('OV/EURUSD'));
+        $this->assertSame(
+            ['provider' => 'frankfurter', 'base' => 'EUR', 'quote' => 'USD'],
+            Frankfurter::ParseDatasourceString('FR/EURUSD')
+        );
+        $this->assertSame(
+            ['provider' => 'frankfurter', 'base' => 'EUR', 'quote' => 'USD'],
+            Frankfurter::ParseDatasourceString('FR/EUR')
+        );
+        $this->assertSame(
+            ['provider' => 'frankfurter', 'base' => 'EUR', 'quote' => 'USD'],
+            Frankfurter::ParseDatasourceString('{"provider":"frankfurter","base":"eur","quote":"usd"}')
+        );
+        $this->assertSame(
+            ['provider' => 'frankfurter', 'base' => 'EUR', 'quote' => 'USD'],
+            Frankfurter::ParseDatasourceString('{"provider":"frankfurter","base":"EUR"}')
+        );
+        $this->assertSame(
+            ['provider' => 'frankfurter', 'base' => 'EUR', 'quote' => 'USD', 'scale' => 0.5],
+            Frankfurter::ParseDatasourceString('{"provider":"frankfurter","base":"EUR","quote":"USD","scale":0.5}')
+        );
+        $this->assertNull(Frankfurter::ParseDatasourceString('{"provider":"frankfurter","base":"EURO","quote":"USD"}'));
+        $this->assertNull(Frankfurter::ParseDatasourceString('{"provider":"frankfurter","base":"EUR","quote":"USD","scale":"invalid"}'));
+    }
+
+    public function testFrankfurter(): void
+    {
+        $responseBody = <<<'JSON'
+[{"date":"2026-01-01","base":"EUR","quote":"USD","rate":1.1746},
+ {"date":"2026-01-02","base":"EUR","quote":"USD","rate":1.1741},
+ {"date":"2026-01-03","base":"EUR","quote":"USD","rate":1.174}]
+JSON;
+        $requestOptions = [];
+        $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use (&$requestOptions, $responseBody): MockResponse {
+            $requestOptions = $options;
+            return new MockResponse($responseBody, [
+                'http_code' => 200,
+                'response_headers' => ['Content-Type: application/json'],
+            ]);
+        });
+        $source = new Frankfurter($httpClient);
+
+        $asset = new Asset();
+        $asset->setType(Asset::TYPE_FX);
+        $asset->setCurrency('USD');
+        $asset->setPriceDataSource('FR/EUR');
+        $startDate = new \DateTimeImmutable('2026-01-02T00:00:00+00:00');
+        $endDate = new \DateTimeImmutable('2026-01-03T23:59:59+00:00');
+
+        $this->assertTrue($source->supports($asset));
+        $prices = $source->getPrices($asset, $startDate, $endDate);
+
+        $this->assertCount(2, $prices);
+        $this->assertSame('1.1741', $prices[0]->getOpen());
+        $this->assertSame('1.1741', $prices[0]->getHigh());
+        $this->assertSame('1.1741', $prices[0]->getLow());
+        $this->assertSame('1.1741', $prices[0]->getClose());
+        $this->assertSame(0, $prices[0]->getVolume());
+        $this->assertInstanceOf(\DateTime::class, $prices[0]->getDate());
+        $this->assertSame('2026-01-02', $prices[0]->getDate()->format('Y-m-d'));
+        $this->assertSame('2026-01-02', $requestOptions['query']['from']);
+        $this->assertSame('2026-01-03', $requestOptions['query']['to']);
+        $this->assertSame('EUR', $requestOptions['query']['base']);
+        $this->assertSame('USD', $requestOptions['query']['quotes']);
+
+        $asset->setPriceDataSource('{"provider":"frankfurter","base":"EUR","scale":0.5}');
+        $scaledPrices = $source->getPrices($asset, $startDate, $endDate);
+        $this->assertSame('0.5870', $scaledPrices[0]->getClose());
     }
 }

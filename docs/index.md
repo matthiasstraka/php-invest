@@ -101,3 +101,17 @@ For example, `WB/281309056`. Alternatively, use a JSON expression to set optiona
 {"provider": "wienerboerse", "idNotation": 281309056, "scale": 0.01}
 ```
 The optional `scale` value multiplies all OHLC prices; it defaults to `1`.
+
+#### Frankfurter
+[Frankfurter](https://www.frankfurter.dev/) provides historical exchange rates without an API key.
+Set the asset's `Price datasource expression` to the base and optionally the quote currency code:
+```
+FR/EUR
+FR/EURUSD
+```
+When omitted, the quote currency defaults to USD.
+Alternatively, use a JSON expression:
+```json
+{"provider": "frankfurter", "base": "EUR", "quote": "USD", "scale": 1}
+```
+The `quote` currency and `scale` are optional; they default to `USD` and `1`, respectively. The quote currency must match the asset's currency.
