@@ -44,6 +44,7 @@ class ExecutionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $data = $options['data'];
+        $financialsLocked = $data->consolidated;
         //var_dump($data);
 
         if ($data->account)
@@ -71,6 +72,7 @@ class ExecutionType extends AbstractType
         
         $builder->add('account', EntityType::class, [
             'class' => Account::class,
+            'disabled' => $financialsLocked,
             'query_builder' => function (AccountRepository $ar) use ($user, $data) {
                 $q = $ar->createQueryBuilder('a')
                     ->where('a.owner = :user');
@@ -89,17 +91,17 @@ class ExecutionType extends AbstractType
         ]);
 
         $builder
-            ->add('time', DateTimeType::class, ['label' => 'Time', 'date_widget' => 'single_text', 'time_widget' => 'single_text', 'with_seconds' => true])
-            ->add('direction', ChoiceType::class, ['label' => 'Direction', 'choices'  => [
+            ->add('time', DateTimeType::class, ['disabled' => $financialsLocked, 'label' => 'Time', 'date_widget' => 'single_text', 'time_widget' => 'single_text', 'with_seconds' => true])
+            ->add('direction', ChoiceType::class, ['disabled' => $financialsLocked, 'label' => 'Direction', 'choices'  => [
                 'Open' => 1,
                 'Close' => -1,
                 'Neutral' => 0,
                 ]])
-            ->add('volume', NumberType::class, ['html5' => false, 'scale' => 6, 'input' => 'string', 'help' => 'Units bought or sold (use negative volume for short positions)'])
-            ->add('currency', CurrencyType::class, ['help' => 'Currency of the price'])
-            ->add('price', NumberType::class, ['html5' => false, 'scale' => 4, 'input' => 'string', 'help' => 'Price per unit'])
-            ->add('exchange_rate', MoneyType::class, ['html5' => false, 'currency' => $currency, 'scale' => 4, 'help' => 'Conversion rate to account currency'])
-            ->add('type', ChoiceType::class, ['label' => 'Type', 'choices' => [
+            ->add('volume', NumberType::class, ['html5' => false, 'scale' => 6, 'input' => 'string', 'disabled' => $financialsLocked, 'help' => 'Units bought or sold (use negative volume for short positions)'])
+            ->add('currency', CurrencyType::class, ['disabled' => $financialsLocked, 'help' => 'Currency of the price'])
+            ->add('price', NumberType::class, ['html5' => false, 'scale' => 4, 'input' => 'string', 'disabled' => $financialsLocked, 'help' => 'Price per unit'])
+            ->add('exchange_rate', MoneyType::class, ['html5' => false, 'currency' => $currency, 'scale' => 4, 'disabled' => $financialsLocked, 'help' => 'Conversion rate to account currency'])
+            ->add('type', ChoiceType::class, ['disabled' => $financialsLocked, 'label' => 'Type', 'choices' => [
                 'Market' => Execution::TYPE_MARKET,
                 'Limit' => Execution::TYPE_LIMIT,
                 'Stop' => Execution::TYPE_STOP,
@@ -107,12 +109,12 @@ class ExecutionType extends AbstractType
                 'Dividend' => Execution::TYPE_DIVIDEND,
                 'Accumulation' => Execution::TYPE_ACCUMULATION,
                 ]])
-            ->add('transaction_id', NumberType::class, ['label' => 'Transaction ID', 'html5' => true, 'required' => false, 'help' => 'Transaction ID used by the broker'])
-            ->add('execution_id', NumberType::class, ['label' => 'Execution ID', 'html5' => true, 'required' => false, 'help' => 'Execution ID used by the broker'])
-            ->add('marketplace', TextType::class, ['required' => false, 'help' => 'Location of the exchange'])
-            ->add('commission', MoneyType::class, ['required' => false, 'html5' => false, 'currency' => $currency, 'scale' => 4, 'help' => 'Commission cost (negative amount)'])
-            ->add('tax', MoneyType::class, ['required' => false, 'html5' => false, 'currency' => $currency, 'scale' => 4, 'help' => 'Paid tax is negative, refunded tax positive' . (!empty($executionTaxRate) && !empty($direction) ? ' (applying execution tax rate of -' . $executionTaxRate * 100 . '% when empty)'  : '')])
-            ->add('interest', MoneyType::class, ['required' => false, 'html5' => false, 'currency' => $currency, 'scale' => 4, 'help' => 'Paid interest is negative, received interest positive'])
+            ->add('transaction_id', NumberType::class, ['disabled' => $financialsLocked, 'label' => 'Transaction ID', 'html5' => true, 'required' => false, 'help' => 'Transaction ID used by the broker'])
+            ->add('execution_id', NumberType::class, ['disabled' => $financialsLocked, 'label' => 'Execution ID', 'html5' => true, 'required' => false, 'help' => 'Execution ID used by the broker'])
+            ->add('marketplace', TextType::class, ['disabled' => $financialsLocked, 'required' => false, 'help' => 'Marketplace name'])
+            ->add('commission', MoneyType::class, ['required' => false, 'html5' => false, 'currency' => $currency, 'scale' => 4, 'disabled' => $financialsLocked, 'help' => 'Commission cost (negative amount)'])
+            ->add('tax', MoneyType::class, ['required' => false, 'html5' => false, 'currency' => $currency, 'scale' => 4, 'disabled' => $financialsLocked, 'help' => 'Paid tax is negative, refunded tax positive' . (!empty($executionTaxRate) && !empty($direction) ? ' (applying execution tax rate of -' . $executionTaxRate * 100 . '% when empty)'  : '')])
+            ->add('interest', MoneyType::class, ['required' => false, 'html5' => false, 'currency' => $currency, 'scale' => 4, 'disabled' => $financialsLocked, 'help' => 'Paid interest is negative, received interest positive'])
             ->add('notes', TextareaType::class, ['required' => false])
             ->add('consolidated', CheckboxType::class, ['required' => false, 'help' => 'Check if this transaction matches with your broker'])
             ->add('save', SubmitType::class, ['label' => 'Submit', 'attr' => ['class' => 'btn btn-primary']])

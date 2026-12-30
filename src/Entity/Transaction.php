@@ -176,7 +176,7 @@ class Transaction
         return $this;
     }
 
-    public function getConsolidated(): ?bool
+    public function getConsolidated(): bool
     {
         return $this->consolidated;
     }

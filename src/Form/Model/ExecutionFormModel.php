@@ -32,7 +32,7 @@ class ExecutionFormModel
 
     public $notes;
 
-    public bool $consolidated;
+    public bool $consolidated = false;
 
     #[Assert\NegativeOrZero]
     public $commission;
