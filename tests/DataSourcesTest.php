@@ -225,7 +225,7 @@ JSON;
         $this->assertSame('1.1741', $prices[0]->getLow());
         $this->assertSame('1.1741', $prices[0]->getClose());
         $this->assertSame(0, $prices[0]->getVolume());
-        $this->assertInstanceOf(\DateTime::class, $prices[0]->getDate());
+        $this->assertInstanceOf(\DateTimeImmutable::class, $prices[0]->getDate());
         $this->assertSame('2026-01-02', $prices[0]->getDate()->format('Y-m-d'));
         $this->assertSame('2026-01-02', $requestOptions['query']['from']);
         $this->assertSame('2026-01-03', $requestOptions['query']['to']);

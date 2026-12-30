@@ -21,8 +21,8 @@ class InstrumentTerms
     #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
     private $instrument;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: false)]
-    private \DateTimeInterface $date;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private \DateTimeImmutable $date;
 
     #[ORM\Column(type: "decimal", precision: 10, scale: 4, nullable: true, options: ["unsigned" => true, "comment" => "Ratio in percent"])]
     #[Assert\Positive]
@@ -80,7 +80,7 @@ class InstrumentTerms
 
     public function setDate(\DateTimeInterface $date): self
     {
-        $this->date = $date;
+        $this->date = \DateTimeImmutable::createFromInterface($date);
 
         return $this;
     }

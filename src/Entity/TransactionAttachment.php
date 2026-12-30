@@ -27,7 +27,7 @@ class TransactionAttachment
     #[ORM\Column(type: "blob", length: 1048576, nullable: false)]
     private $content;
 
-    #[ORM\Column(type: "datetime", nullable: false)]
+    #[ORM\Column(type: "datetime_immutable", nullable: false)]
     private $time_uploaded;
 
     public function __construct($transaction)
@@ -40,7 +40,7 @@ class TransactionAttachment
         $this->name = $filename;
         $this->mimetype = $mimetype;
         $this->content = $content;
-        $this->time_uploaded = new \DateTime("now");
+        $this->time_uploaded = new \DateTimeImmutable("now");
     }
 
     public function getName(): string

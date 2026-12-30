@@ -24,7 +24,7 @@ class Transaction
     #[ORM\JoinColumn(nullable: false)]
     private $account;
 
-    #[ORM\Column(type: "datetime")]
+    #[ORM\Column(type: "datetime_immutable")]
     private $time;
 
     #[ORM\Column(type: "decimal", precision: 10, scale: 4, nullable: true)]
@@ -87,7 +87,7 @@ class Transaction
 
     public function setTime(\DateTimeInterface $time): self
     {
-        $this->time = $time;
+        $this->time = \DateTimeImmutable::createFromInterface($time);
 
         return $this;
     }

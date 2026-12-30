@@ -62,11 +62,11 @@ class Instrument
     #[ORM\Column(type: "string")]
     private $name;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $emissionDate;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emissionDate;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $terminationDate;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $terminationDate;
 
     #[ORM\ManyToOne(targetEntity: Asset::class, fetch: "EAGER")]
     #[ORM\JoinColumn(nullable: false)]
@@ -164,7 +164,9 @@ class Instrument
 
     public function setEmissionDate(?\DateTimeInterface $emissionDate): self
     {
-        $this->emissionDate = $emissionDate;
+        $this->emissionDate = $emissionDate === null
+            ? null
+            : \DateTimeImmutable::createFromInterface($emissionDate);
 
         return $this;
     }
@@ -176,7 +178,9 @@ class Instrument
 
     public function setTerminationDate(?\DateTimeInterface $terminationDate): self
     {
-        $this->terminationDate = $terminationDate;
+        $this->terminationDate = $terminationDate === null
+            ? null
+            : \DateTimeImmutable::createFromInterface($terminationDate);
 
         return $this;
     }

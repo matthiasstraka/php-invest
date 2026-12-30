@@ -133,8 +133,8 @@ class Frankfurter implements DataSourceInterface
                 throw new \RuntimeException('Found line with invalid format: ' . json_encode($row));
             }
 
-            $date = \DateTime::createFromFormat('!Y-m-d', $row['date'], new \DateTimeZone('UTC'));
-            $dateErrors = \DateTime::getLastErrors();
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $row['date'], new \DateTimeZone('UTC'));
+            $dateErrors = \DateTimeImmutable::getLastErrors();
             if ($date === false
                 || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
             ) {

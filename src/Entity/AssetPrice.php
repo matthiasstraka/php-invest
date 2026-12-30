@@ -20,8 +20,8 @@ class AssetPrice
     #[ORM\JoinColumn(onDelete: "CASCADE", nullable: false)]
     private $asset;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private \DateTimeInterface $date;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $date;
 
     #[ORM\Column(type: "decimal", precision: 10, scale: 4)]
     private $open;
@@ -57,7 +57,7 @@ class AssetPrice
 
     public function setDate(\DateTimeInterface $date): self
     {
-        $this->date = $date;
+        $this->date = \DateTimeImmutable::createFromInterface($date);
 
         return $this;
     }

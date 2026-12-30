@@ -28,8 +28,8 @@ class AssetNote
     #[ORM\Column(type: "string", length: 255)]
     private $title;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private \DateTimeInterface $date;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $date;
 
     #[ORM\Column(type: "smallint", options: ["unsigned" => true])]
     #[Assert\Choice(choices: [
@@ -117,7 +117,7 @@ class AssetNote
 
     public function setDate(\DateTimeInterface $date): self
     {
-        $this->date = $date;
+        $this->date = \DateTimeImmutable::createFromInterface($date);
 
         return $this;
     }
