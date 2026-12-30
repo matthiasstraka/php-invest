@@ -39,7 +39,6 @@ class ExecutionFormModel
 
     public $tax;
 
-    #[Assert\NegativeOrZero]
     public $interest;
 
     #[Assert\Positive]
