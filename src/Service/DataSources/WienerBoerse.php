@@ -102,7 +102,13 @@ class WienerBoerse implements DataSourceInterface
             'reqType' => 'TSStimeSeries',
         ];
 
-        $response = $this->client->request('GET', self::API_URL, ['query' => $query]);
+        $response = $this->client->request('GET', self::API_URL, [
+            'query' => $query,
+            'headers' => [
+                'Referer' => 'https://www.wienerborse.at/interactive-chart/?ID_NOTATION=' . $config['idNotation'],
+                'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.00 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.00',
+            ],
+        ]);
         if ($response->getStatusCode() !== 200) {
             throw new \RuntimeException('Failed to retrieve prices (Error code ' . $response->getStatusCode() . ')');
         }
